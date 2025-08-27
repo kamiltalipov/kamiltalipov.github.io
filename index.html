@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Camera PIP Demo</title>
+  <style>
+    body { display: flex; flex-direction: column; align-items: center; margin-top: 40px; }
+    video { width: 480px; height: 360px; background: #222; border-radius: 8px; }
+    button { margin-top: 16px; padding: 8px 16px; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <h2>Show Myself via Camera (with PIP)</h2>
+  <video id="camera" autoplay playsinline></video>
+  <button id="pipBtn">Enter Picture-in-Picture</button>
+
+  <script>
+    const video = document.getElementById('camera');
+    const pipBtn = document.getElementById('pipBtn');
+
+    // Request camera access and stream to video element
+    async function startCamera() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        video.srcObject = stream;
+      } catch (err) {
+        alert('Could not access camera: ' + err.message);
+      }
+    }
+
+    // PIP button handler
+    pipBtn.addEventListener('click', async () => {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        if (video.readyState === 4) {
+          await video.requestPictureInPicture();
+        } else {
+          video.addEventListener('loadeddata', () => video.requestPictureInPicture(), { once: true });
+        }
+      }
+    });
+
+    startCamera();
+  </script>
+</body>
+</html>
